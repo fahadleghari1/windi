@@ -1,130 +1,139 @@
-# WinDI Messenger
+Mini‑messenger with text chat and group rooms on FastAPI + WebSocket, inspired by Telegram.
 
-Мини‑мессенджер с текстовым чатом и групповыми комнатами на FastAPI + WebSocket, по мотивам Telegram.
+🚀 Stack
+Python 3.12, FastAPI, asyncio
 
-## 🚀 Стек
-- **Python 3.12**, FastAPI, asyncio  
-- **SQLAlchemy** (асинхронный ORM) + PostgreSQL  
-- **WebSocket** для real‑time обмена  
-- **Docker & Docker Compose** для контейнеризации  
-- **Alembic** для миграций  
-- **Pytest** для тестов  
+SQLAlchemy (async ORM) + PostgreSQL
 
-## 📋 Функционал
-1. **WebSocket чат**  
-   - Личные и групповые чаты  
-   - Сохранение сообщений в БД  
-   - Статус «прочитано»  
-   - Уникальный `client_msg_id` для дедупликации  
-2. **REST API**  
-   - JWT‑авторизация (`/api/v1/auth/token`)  
-   - CRUD для пользователей и чатов  
-   - История сообщений:  
-     ```http
-     GET /api/v1/history/{chat_id}?skip=0&limit=100
-     ```
-3. **Тесты** — 19 пройденных тестов Pytest (пример запуска ниже).
+WebSocket for real‑time communication
 
-## 🛠 Быстрый старт
+Docker & Docker Compose for containerization
 
-1. **Клонируем репозиторий:**
-    ```bash
-    git clone https://github.com/Froloveee3/windi-messenger.git
-    cd windi-messenger
-    ```
-2. **Создаём `.env`:**
-    - Копируем `.env.example` в `.env`:
-        ```bash
-        cp .env.example .env
-        ```
-    - В `.env` задать переменные (пример):
-        ```dotenv
-        POSTGRES_USER=postgres
-        POSTGRES_PASSWORD=postgres
-        POSTGRES_DB=messenger
-        POSTGRES_TEST_DB=messenger_test
-        POSTGRES_PORT=5432
-        
-        DATABASE_URL=postgresql+asyncpg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:${POSTGRES_PORT}/${POSTGRES_DB}
-        
-        SECRET_KEY=I0KjnLaDg8WnK-xY1ynHh1xn-uNPActP32hmi8Z7OT8
-        ```
-3. **Собираем и запускаем всё через Docker Compose:**
-    ```bash
-    docker compose up --build
-    ```
-4. **Бэкенд доступен на** http://localhost:8000/:  
-    - **Healthcheck:** GET /api/v1/health/  
-    - **Swagger/OpenAPI:** http://localhost:8000/docs  
-    - **ReDoc:** http://localhost:8000/redoc
-5. **Запуск тестов (контейнер “test”):**
-    ```bash
-    docker compose run --rm test
-    # 19 passed, 3 warnings
-    ```
+Alembic for migrations
 
-## 📖 Примеры API
-1. **Получить токен**
-    ```bash
-    curl -X POST http://localhost:8000/api/v1/auth/token \
-        -H "Content-Type: application/x-www-form-urlencoded" \
-        -d "username=user@example.com&password=secret"
-    ```
-2. **Создать пользователя**
-    ```bash
-    curl -X POST http://localhost:8000/api/v1/users/ \
-        -H "Authorization: Bearer <TOKEN>" \
-        -H "Content-Type: application/json" \
-        -d '{"name":"User","email":"user@test.com","password":"secret"}'
-    ```
-3. **WebSocket соединение**
-    - Подключение к Websocket:
-        ```bash
-        wscat -c "ws://localhost:8000/api/v1/ws/<CHAT_ID>?token=<TOKEN>"
-        ```
-    - Отправка сообщения:
-        ```bash
-        {"type": "message", "text": "Some text", "client_msg_id": "msg-1"}
-        ```
-    - Прочтение сообщения:
-        ```bash
-        {"type":"read","message_id":<MESSAGE_ID>}
-        ```
+Pytest for tests
 
-## 📂 Миграции
-- Скрипты в `alembic/versions/` находятся в репозитории.
-- При старте контейнера выполняется:
-    ```bash
-    alembic upgrade head
-    ```
+📋 Features
+WebSocket chat
 
-## 🛡 Права администратора
-По умолчанию все новые пользователи создаются с `is_admin = FALSE`. Чтобы дать пользователю права администратора:
-```bash
-# Например, если POSTGRES_USER=postgres и POSTGRES_DB=messenger
+Private and group chats
+
+Message persistence in DB
+
+"Read" status
+
+Unique client_msg_id for deduplication
+
+REST API
+
+JWT authentication (/api/v1/auth/token)
+
+CRUD for users and chats
+
+Message history:
+
+http
+GET /api/v1/history/{chat_id}?skip=0&limit=100
+Tests — 19 passing Pytest tests (example output below).
+
+🛠 Quick Start
+Clone the repository:
+
+bash
+git clone https://github.com/Froloveee3/windi-messenger.git
+cd windi-messenger
+Create .env:
+
+Copy .env.example to .env:
+
+bash
+cp .env.example .env
+Set variables in .env (example):
+
+dotenv
+POSTGRES_USER=postgres
+POSTGRES_PASSWORD=postgres
+POSTGRES_DB=messenger
+POSTGRES_TEST_DB=messenger_test
+POSTGRES_PORT=5432
+
+DATABASE_URL=postgresql+asyncpg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:${POSTGRES_PORT}/${POSTGRES_DB}
+
+SECRET_KEY=I0KjnLaDg8WnK-xY1ynHh1xn-uNPActP32hmi8Z7OT8
+Build and run everything with Docker Compose:
+
+bash
+docker compose up --build
+Backend is available at http://localhost:8000/:
+
+Healthcheck: GET /api/v1/health/
+
+Swagger/OpenAPI: http://localhost:8000/docs
+
+ReDoc: http://localhost:8000/redoc
+
+Run tests (container “test”):
+
+bash
+docker compose run --rm test
+# 19 passed, 3 warnings
+📖 API Examples
+Get a token
+
+bash
+curl -X POST http://localhost:8000/api/v1/auth/token \
+    -H "Content-Type: application/x-www-form-urlencoded" \
+    -d "username=user@example.com&password=secret"
+Create a user
+
+bash
+curl -X POST http://localhost:8000/api/v1/users/ \
+    -H "Authorization: Bearer <TOKEN>" \
+    -H "Content-Type: application/json" \
+    -d '{"name":"User","email":"user@test.com","password":"secret"}'
+WebSocket connection
+
+Connect to WebSocket:
+
+bash
+wscat -c "ws://localhost:8000/api/v1/ws/<CHAT_ID>?token=<TOKEN>"
+Send a message:
+
+bash
+{"type": "message", "text": "Some text", "client_msg_id": "msg-1"}
+Mark message as read:
+
+bash
+{"type":"read","message_id":<MESSAGE_ID>}
+📂 Migrations
+Scripts are in alembic/versions/ (included in the repository).
+
+On container start, the following is executed:
+
+bash
+alembic upgrade head
+🛡 Admin Rights
+By default, all new users are created with is_admin = FALSE. To grant admin rights to a user:
+
+bash
+# For example, if POSTGRES_USER=postgres and POSTGRES_DB=messenger
 docker compose exec db psql -U postgres -d messenger
-```
+Once inside the console, run the SQL:
 
-После входа в консоль выполните SQL:
-
-```sql
+sql
 UPDATE users
 SET is_admin = TRUE
 WHERE id = 1;
-```
+Verify:
 
-Проверка:
-```sql
+sql
 SELECT id, name, email, is_admin
 FROM users
 WHERE id = 1;
-```
+The user with id = 1 now has administrative commands.
 
-Пользователь с `id = 1` теперь обладает административными командами.
-
-## ✅ Тестирование
-```bash
-# Запуск тестов
+✅ Testing
+bash
+# Run tests
 docker compose run --rm test
-# Вывод: 19 passed, 3 warnings
-```
+# Output: 19 passed, 3 warnings
